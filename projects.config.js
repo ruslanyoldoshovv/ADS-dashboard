@@ -224,23 +224,6 @@ module.exports = {
       plan: { weekday: 0, sunday: 0, overrides: {} }
     },
     {
-      // Global Study (chet elda o'qish konsalting). CRM hali ulanmagan: "Faqat Meta" rejimida ishlaydi.
-      // Vercel: META_ACCOUNT_P6. Meta tokeni Nexus'niki (META_TOKEN_P1). CRM ulansa AMO_SUBDOMAIN_P6 + AMO_TOKEN_P6 kiritiladi.
-      slug: "loyiha-6",
-      short: "Global Study",
-      niche: "Chet elda o'qish · konsalting",
-      name: "Global Study · Chet elda o'qish",
-      env: "P6",
-      metaTokenFrom: "P1",
-      currency: "USD",
-      // Davlatlar: Meta kampaniya nomining birinchi so'zi (ITALY, KIPR...). Ishga olish (vakansiya) kampaniyalari alohida guruh.
-      countries: { label: "Davlatlar", aliases: { SALES: "VAKANSIYA", VAKANSIYA: "VAKANSIYA", VACANCY: "VAKANSIYA", HR: "VAKANSIYA" } },
-      // Guruhga kunlik hisobot: har bir davlat va vakansiya alohida blok, oxirida jami
-      groupReport: "countries",
-      thresholds: { cpl: 5, qcpl: 10, quality: 0.4, qualityWarn: 0.5, pace: 0.8, minLeads: 20, reply: 60, roas: null, noAns: 0.3 },
-      plan: { weekday: 0, sunday: 0, overrides: {} }
-    },
-    {
       // Bo'sh loyiha: ulash uchun Vercel'da META_TOKEN_P7, META_ACCOUNT_P7 va CRM (AMO_SUBDOMAIN_P7 + AMO_TOKEN_P7 yoki BITRIX_WEBHOOK_P7) kiritiladi
       slug: "loyiha-7",
       short: "Loyiha 7",
