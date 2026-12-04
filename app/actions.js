@@ -3,8 +3,13 @@
 import { redirect } from "next/navigation";
 import cfg from "../projects.config";
 import { setPlan, storeReady, thrWrite } from "../lib/store";
+import { headers } from "next/headers";
+import { VIEW_HEADER, ROP_HEADER } from "../lib/rop";
+// Faqat admin saqlay oladi: ROP va mijoz (faqat ko'rish) so'rovlari rad etiladi
+const notAdmin = () => { const h = headers(); return !!(h.get(VIEW_HEADER) || h.get(ROP_HEADER)); };
 
 export async function savePlan(formData) {
+  if (notAdmin()) redirect("/mijoz");
   const slug = String(formData.get("slug") || "");
   const by = ["ad", "campaign", "adset"].includes(String(formData.get("by"))) ? String(formData.get("by")) : "ad";
   // Qaysi davr ko'rib turilgan bo'lsa, saqlangandan keyin o'sha davrga qaytadi
@@ -31,6 +36,7 @@ export async function savePlan(formData) {
 
 // "Chegaralar" formasi: ogohlantirish chegaralari loyiha bo'yicha saqlanadi (Upstash), sozlamadagi standartni almashtiradi
 export async function saveThresholds(formData) {
+  if (notAdmin()) redirect("/mijoz");
   const slug = String(formData.get("slug") || "");
   const by = ["ad", "campaign", "adset"].includes(String(formData.get("by"))) ? String(formData.get("by")) : "ad";
   const rq = String(formData.get("rq") || "");

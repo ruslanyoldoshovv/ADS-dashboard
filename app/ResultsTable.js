@@ -89,7 +89,7 @@ export default function ResultsTable({ rows, nameHeader, headers, slug, layout, 
 
   const persist = (next) => {
     setLay(next);
-    if (!canSave) { setSaveMsg("Saqlash joyi ulanmagan: tartib faqat shu sahifada qoladi"); return; }
+    if (!canSave) { setSaveMsg("Tartib faqat shu sahifada qoladi (saqlanmaydi)"); return; }
     clearTimeout(timer.current);
     setSaveMsg("Saqlanmoqda...");
     timer.current = setTimeout(() => {

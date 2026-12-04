@@ -3,7 +3,7 @@ import cfg from "../projects.config";
 import { getProjectData, accountList, projectStatus } from "../lib/data";
 import { accCookie } from "../lib/env";
 import { cookies, headers } from "next/headers";
-import { ropSlug, ROP_HEADER } from "../lib/rop";
+import { ropSlug, ROP_HEADER, VIEW_HEADER, VIEW_USERS } from "../lib/rop";
 import AccountPicker from "./AccountPicker";
 import CountryPicker from "./CountryPicker";
 import { ctyCookie } from "../lib/country";
@@ -20,7 +20,7 @@ import ScheduleEditor from "./ScheduleEditor";
 import { cache } from "react";
 
 // So'rov davomidagi rejim: "admin" (to'liq panel, manzil "/") yoki "rop" (sotuv bo'limi rahbari, manzil "/rop", faqat bitta loyiha)
-const reqCtx = cache(() => ({ base: "/", rop: false }));
+const reqCtx = cache(() => ({ base: "/", rop: false, view: false }));
 
 const DOW = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"];
 const COL = { red: "#A12116", amber: "#8A4B08", green: "#05603A" };
@@ -36,11 +36,11 @@ function href(slug, rq, by, sm) { const b = reqCtx().base; return `${b}?p=${slug
 
 // Faqat TANLANGAN loyiha jonli yuklanadi. Boshqa loyihalar "muzlab" turadi: tabda oxirgi ochilgandagi holat ko'rinadi
 // (Meta va CRM'ga so'rov ketmaydi). Tabga o'tilganda o'sha loyiha yangilanadi.
-async function loadAll(range, bySel, selSlug, now, plans, rate, sm, accRaw, fresh, ctyRaw, thr) {
+async function loadAll(range, bySel, selSlug, now, plans, rate, sm, accRaw, fresh, ctyRaw, thr, onlySel) {
   const isCur = range.planMonth.y === now.y && range.planMonth.m === now.m;
   let badges = {};
   if (storeReady()) { try { badges = await badgeRead(); } catch (e) { badges = {}; } }
-  return Promise.all(cfg.projects.map(async (p0) => {
+  return Promise.all(cfg.projects.filter((x) => !onlySel || x.slug === selSlug).map(async (p0) => {
     // Tanlangan loyihaga paneldan saqlangan chegaralar qo'llanadi
     const p = p0.slug === selSlug ? withThresholds(p0, thr) : p0;
     if (p.slug !== selSlug) return { p, view: null, D: null, error: null, frozen: badges[p.slug] || null, ready: projectStatus(p).ok };
@@ -62,12 +62,14 @@ async function loadAll(range, bySel, selSlug, now, plans, rate, sm, accRaw, fres
 
 export default async function Panel({ searchParams, mode }) {
   const ctx = reqCtx();
-  ctx.rop = mode === "rop"; ctx.base = ctx.rop ? "/rop" : "/";
+  ctx.rop = mode === "rop"; ctx.view = mode === "view"; ctx.base = ctx.rop ? "/rop" : ctx.view ? "/mijoz" : "/";
   const sp = searchParams || {};
   const by = ["ad", "campaign", "adset"].includes(sp.by) ? sp.by : "ad";
   const sm = sp.sm === "pay" ? "pay" : "lead";
   // ROP rejimida faqat kirgan ROP'ning o'z loyihasi (middleware sarlavhasi, lib/rop.js). Admin /rop da ?p= bilan tanlaydi.
-  const sel = ctx.rop ? (cfg.projects.find((x) => x.slug === ropSlug(headers().get(ROP_HEADER), sp.p, cfg.projects)) || cfg.projects[0]) : (cfg.projects.find((x) => x.slug === sp.p) || cfg.projects[0]);
+  // Mijoz (faqat ko'rish) rejimida: kirgan foydalanuvchining o'z loyihasi; admin /mijoz da ?p= bilan tanlaydi
+  const viewSlug = ctx.view ? (headers().get(VIEW_HEADER) || (cfg.projects.find((x) => x.slug === sp.p) || {}).slug || VIEW_USERS[0].project) : null;
+  const sel = ctx.view ? (cfg.projects.find((x) => x.slug === viewSlug) || cfg.projects[0]) : ctx.rop ? (cfg.projects.find((x) => x.slug === ropSlug(headers().get(ROP_HEADER), sp.p, cfg.projects)) || cfg.projects[0]) : (cfg.projects.find((x) => x.slug === sp.p) || cfg.projects[0]);
   const now = tashkentNow(cfg);
   const range = resolveRange(sp, now);
   // Reklama akkauntlari tanlovi (bir nechta akkaunt bo'lsa): cookie'da saqlanadi, bo'sh bo'lsa hammasi
@@ -77,7 +79,8 @@ export default async function Panel({ searchParams, mode }) {
   const [plans, rate, cols, accs, thr] = await Promise.all([getPlans(), getUsdRate(cfg), storeReady() ? colsRead(sel.slug) : null, accountList(sel).catch(() => []), thrRead(sel.slug)]);
   const selT = withThresholds(sel, thr).thresholds;
   const fresh = sp.fresh === "1";
-  const all = await loadAll(range, by, sel.slug, now, plans, rate, sm, accRaw, fresh, ctyRaw, thr);
+  // Bitta loyihali rejimlarda (ROP, mijoz) boshqa loyihalar umuman o'qilmaydi
+  const all = await loadAll(range, by, sel.slug, now, plans, rate, sm, accRaw, fresh, ctyRaw, thr, ctx.rop || ctx.view);
   const cur = all.find((x) => x.p.slug === sel.slug);
   const v = cur.view;
 
@@ -101,8 +104,8 @@ export default async function Panel({ searchParams, mode }) {
     <div style={{ maxWidth: 1296, margin: "0 auto", padding: "32px clamp(16px, 4vw, 32px) 48px", display: "flex", flexDirection: "column", gap: 24 }}>
       {/* Loyiha tanlash */}
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: "#566573", letterSpacing: "0.04em", textTransform: "uppercase" }}>{ctx.rop ? "Sotuv bo'limi paneli" : "Reklama va lidlar paneli · loyihani tanlang"}</div>
-        {!ctx.rop && <nav className="tabs" aria-label="Loyihani tanlash">
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#566573", letterSpacing: "0.04em", textTransform: "uppercase" }}>{ctx.rop ? "Sotuv bo'limi paneli" : ctx.view ? "Reklama va lidlar paneli" : "Reklama va lidlar paneli · loyihani tanlang"}</div>
+        {!ctx.rop && !ctx.view && <nav className="tabs" aria-label="Loyihani tanlash">
           {all.map(({ p, view, error, frozen, ready }) => {
             let pill = { bg: "#E4F5EA", ink: "#05603A", text: "Joyida" };
             // Tanlanmagan loyiha: oxirgi ochilgandagi holat (muzlatilgan)
@@ -150,8 +153,10 @@ export default async function Panel({ searchParams, mode }) {
           {!ctx.rop && accs.length > 1 && <AccountPicker slug={sel.slug} cookie={accCookie(sel.slug)} list={accs} selected={cur.D && cur.D.diag && cur.D.diag.akkauntlar ? cur.D.diag.akkauntlar : accs.map((a) => a.id)} />}
           {sel.crm !== "bitrix" && !(cur.D && cur.D.metaOnly) && <SaleMode sel={sel} rq={range.query} by={by} sm={sm} />}
           <DatePicker range={range} sel={sel} by={by} sm={sm} />
-          {!ctx.rop && <PlanForm f={planForm} sel={sel} by={by} range={range} />}
-          {!ctx.rop && <ThresholdForm t={selT} saved={!!thr} sel={sel} by={by} range={range} ready={storeReady()} />}
+          {!ctx.rop && !ctx.view && <PlanForm f={planForm} sel={sel} by={by} range={range} />}
+          {!ctx.rop && !ctx.view && <ThresholdForm t={selT} saved={!!thr} sel={sel} by={by} range={range} ready={storeReady()} />}
+          {ctx.view && <InfoChip label={"Oylik reja · " + planForm.label} value={planForm.n ? planForm.n + " " + planForm.unit : planForm.total ? planForm.total + " " + planForm.unit : "kiritilmagan"} />}
+          {ctx.view && <InfoChip label="Chegaralar" value={"CPL " + selT.cpl + (sel.currency === "USD" ? "$" : " so'm") + " · sifatli " + selT.qcpl + (sel.currency === "USD" ? "$" : " so'm")} />}
         </div>
       </div>
 
@@ -237,6 +242,18 @@ function SaleMode({ sel, rq, by, sm }) {
 
 // Oylik lid rejasi: tanlangan davr oyi uchun kiritiladi, har oy alohida saqlanadi va kunlarga avtomatik bo'linadi
 // Ogohlantirish chegaralari: loyiha bo'yicha paneldan o'zgartiriladi (sarf valyutasida)
+// Mijoz rejimi: reja va chegaralar faqat ko'rsatiladi (o'zgartirish formasi yo'q)
+function InfoChip({ label, value }) {
+  return (
+    <div className="popbtn" style={{ cursor: "default" }}>
+      <span style={{ display: "flex", flexDirection: "column" }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: "#566573" }}>{label}</span>
+        <span style={{ fontWeight: 700 }}>{value}</span>
+      </span>
+    </div>
+  );
+}
+
 function ThresholdForm({ t, saved, sel, by, range, ready }) {
   const lab = { display: "flex", flexDirection: "column", gap: 4, fontSize: 12, fontWeight: 700, color: "#566573" };
   const cur = sel.currency === "USD" ? "$" : "so'm";
@@ -354,7 +371,7 @@ function Body({ v, sel, rq, by, sm, cols, filterKey }) {
       </div>
 
       {/* Dinamika grafigi: o'zining davr tanlagichi bilan, alohida yuklanadi */}
-      <Chart slug={sel.slug} apiBase={reqCtx().rop ? "/rop/api" : "/api"} filterKey={filterKey} />
+      <Chart slug={sel.slug} apiBase={reqCtx().rop ? "/rop/api" : reqCtx().view ? "/mijoz/api" : "/api"} filterKey={filterKey} />
 
       {/* Ogohlantirishlar: yopiq turadi, bosilganda ochiladi */}
       <details className="card fold">
@@ -501,7 +518,7 @@ function Body({ v, sel, rq, by, sm, cols, filterKey }) {
             ))}
           </div>
         </div>
-        <ResultsTable rows={v.rows} nameHeader={v.nameHeader} headers={{ spend: v.spendHeader, revenue: v.revenueHeader || "Daromad, so'm" }} slug={sel.slug} layout={cols} canSave={storeReady()} only={v.metaOnly ? ["spend", "metaLeads", "metaCpl"] : null} hide={v.hasCalls ? null : ["calls", "callCpl"]} />
+        <ResultsTable rows={v.rows} nameHeader={v.nameHeader} headers={{ spend: v.spendHeader, revenue: v.revenueHeader || "Daromad, so'm" }} slug={sel.slug} layout={cols} canSave={storeReady() && !reqCtx().view} only={v.metaOnly ? ["spend", "metaLeads", "metaCpl"] : null} hide={v.hasCalls ? null : ["calls", "callCpl"]} />
         {v.hidden.show && <HiddenSales h={v.hidden} />}
       </div>}
 
@@ -534,7 +551,7 @@ function Body({ v, sel, rq, by, sm, cols, filterKey }) {
             </div>
           </div>
           <div style={{ padding: "12px 16px", borderRadius: 12, background: "#F3F5F7", fontSize: 14, color: "#2B3A46" }}>{v.opNote}</div>
-          <ScheduleEditor slug={sel.slug} apiBase={reqCtx().rop ? "/rop/api" : "/api"} operators={v.schedUsers || v.operators.filter((o) => o.uid).map((o) => ({ uid: o.uid, name: o.name }))} />
+          {!reqCtx().view && <ScheduleEditor slug={sel.slug} apiBase={reqCtx().rop ? "/rop/api" : "/api"} operators={v.schedUsers || v.operators.filter((o) => o.uid).map((o) => ({ uid: o.uid, name: o.name }))} />}
         </div>}
       </div>}
 
