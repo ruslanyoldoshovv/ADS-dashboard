@@ -1,7 +1,7 @@
 // Parol himoyasi: panel ochiq internetda turadi, shuning uchun login/parol so'raladi.
 // Login: admin, parol: Vercel'dagi DASH_PASSWORD qiymati.
 import { NextResponse } from "next/server";
-import { ROP_USERS, ROP_HEADER } from "./lib/rop";
+import { ROP_USERS, ROP_HEADER, VIEW_USERS, VIEW_HEADER } from "./lib/rop";
 
 export function middleware(req) {
   const pass = process.env.DASH_PASSWORD;
@@ -23,9 +23,12 @@ export function middleware(req) {
   // "rop" + ROP_PASSWORD -> Nexus School, "polaris" + ROP_PASSWORD_P4 -> Polaris Consulting).
   // Admin (login "admin") hamma joyga, shu jumladan /rop ga ham kira oladi.
   const isRop = path === "/rop" || path.startsWith("/rop/");
+  // Loyiha egasi (faqat ko'rish): faqat /mijoz bo'limiga kiradi, lib/rop.js VIEW_USERS
+  const isView = path === "/mijoz" || path.startsWith("/mijoz/");
   // Brauzerdan kelgan soxta loyiha sarlavhasi doim olib tashlanadi; uni faqat shu middleware qo'yadi
   const clean = new Headers(req.headers);
   clean.delete(ROP_HEADER);
+  clean.delete(VIEW_HEADER);
   // Parollardagi tasodifiy bo'sh joy yoki qator oxiri (nusxalaganda qo'shilib qoladi) hisobga olinmaydi
   const adminPass = String(pass || "").trim();
   const auth = req.headers.get("authorization") || "";
@@ -42,11 +45,20 @@ export function middleware(req) {
         const rp = r ? String(process.env[r.passEnv] || "").trim() : "";
         if (r && rp && pw === rp) { clean.set(ROP_HEADER, r.project); return NextResponse.next({ request: { headers: clean } }); }
       }
+      if (isView) {
+        const v = VIEW_USERS.find((x) => String(process.env[x.loginEnv] || "").trim().toLowerCase() === user && user);
+        const vp = v ? String(process.env[v.passEnv] || "").trim() : "";
+        // O'zgartirish so'rovlari (POST: reja, chegara saqlash) bu foydalanuvchiga yopiq: faqat ko'rish
+        if (v && vp && pw === vp) {
+          if (req.method !== "GET" && req.method !== "HEAD") return new NextResponse("Faqat ko'rish uchun ruxsat", { status: 403 });
+          clean.set(VIEW_HEADER, v.project); return NextResponse.next({ request: { headers: clean } });
+        }
+      }
     } catch (e) { /* noto'g'ri sarlavha */ }
   }
   return new NextResponse("Kirish uchun login va parol kerak", {
     status: 401,
-    headers: { "WWW-Authenticate": isRop ? 'Basic realm="Sotuv bo\'limi paneli"' : 'Basic realm="Reklama paneli"' }
+    headers: { "WWW-Authenticate": isRop ? 'Basic realm="Sotuv bo\'limi paneli"' : isView ? 'Basic realm="Loyiha paneli"' : 'Basic realm="Reklama paneli"' }
   });
 }
 
