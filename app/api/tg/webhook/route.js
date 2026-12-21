@@ -6,6 +6,7 @@ import { tashkentNow } from "../../../../lib/calc";
 import { tg, tgSend, tgSecret, tgReady, tgDest, esc } from "../../../../lib/telegram";
 import { tgRead, tgSet, tgDel, storeReady } from "../../../../lib/store";
 import { buildReport, buildGroupReport, reportProjects, digestLine } from "../../../../lib/report";
+import { runWatch } from "../../../../lib/watch";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -42,6 +43,7 @@ const HELP = [
   "/guruhlar — qaysi loyiha qaysi guruhga ulangan",
   "/yubor — kechagi hisobotlarni hozir guruhlarga yuborish",
   "/kun 13.11 — o'tgan kun hisoboti (guruh ko'rinishida), /kun 10.11-14.11 — oraliq bo'yicha",
+  "/holat — reklama akkauntlarini hozir tekshirish (to'xtagan reklama va sababi)",
   "",
   "<b>Guruhda:</b>",
   "/ulash — shu guruhga (mavzuga) loyiha hisobotini ulash",
@@ -132,6 +134,10 @@ export async function POST(req) {
           } catch (e) { lines.push("• " + esc(p.short) + ": xato — " + esc(String(e.message || e).slice(0, 120))); }
         }
         await tgSend(chat, "<b>Yuborildi:</b>\n" + lines.join("\n"));
+      } else if (cmd === "/holat") {
+        await tgSend(chat, "⏳ Reklama akkauntlari tekshirilmoqda...");
+        const w = await runWatch({ all: true });
+        await tgSend(chat, w.messages.length ? "⚠️ <b>Hozirgi muammolar</b>\n\n" + w.messages.join("\n\n") : "✅ " + w.checked + " ta akkaunt tekshirildi: hammasi joyida, reklamalar yuryapti.");
       } else await tgSend(chat, HELP);
       return Response.json({ ok: true });
     }
