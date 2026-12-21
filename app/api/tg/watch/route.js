@@ -17,5 +17,11 @@ export async function GET() {
   if (S.admin && r.messages.length) {
     try { await tgSend(S.admin, "⚠️ <b>Reklama kuzatuvi</b>\n\n" + r.messages.join("\n\n")); } catch (e) { /* o'tkazib yuboriladi */ }
   }
+  // Sheriklar (tg hash: "partner:<telegram id>" = loyiha): faqat o'z loyihasi bo'yicha xabar oladi
+  for (const [k, slug] of Object.entries(S)) {
+    if (!k.startsWith("partner:")) continue;
+    const mine = r.items.filter((x) => x.slug === slug).map((x) => x.text);
+    if (mine.length) { try { await tgSend(k.slice(8), "⚠️ <b>Reklama kuzatuvi</b>\n\n" + mine.join("\n\n")); } catch (e) { /* o'tkazib yuboriladi */ } }
+  }
   return Response.json({ ok: true, akkauntlar: r.checked, xabarlar: r.messages.length });
 }
