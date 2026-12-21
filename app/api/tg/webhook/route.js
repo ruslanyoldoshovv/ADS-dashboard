@@ -166,14 +166,7 @@ export async function POST(req) {
         } else if (cmd === "/kun") {
           const k = parseKun(m.text, tashkentNow(cfg));
           await tgSend(chat, k ? (await buildGroupReport(pp, null, k)).text : KUN_HINT);
-        } else if (cmd === "/sherik") {
-        await tgSend(chat, "Sherik qaysi loyihani ko'rsin? (faqat shu loyiha hisobotlari va ogohlantirishlari)", { reply_markup: projectKeyboard("s:") });
-      } else if (cmd === "/sheriklar") {
-        const list = Object.keys(S).filter((k) => k.startsWith("partner:")).map((k) => k.slice(8));
-        if (!list.length) await tgSend(chat, "Hali sherik yo'q. Qo'shish: /sherik");
-        else await tgSend(chat, "<b>Sheriklar:</b>\n" + list.map((id) => "• " + esc(S["pname:" + id] || id) + " → " + esc((cfg.projects.find((x) => x.slug === S["partner:" + id]) || {}).short || S["partner:" + id])).join("\n") + "\n\nUzish uchun tugmani bosing:",
-          { reply_markup: { inline_keyboard: list.map((id) => [{ text: "❌ " + String(S["pname:" + id] || id).slice(0, 40), callback_data: "x:" + id }]) } });
-      } else if (cmd === "/holat") {
+        } else if (cmd === "/holat") {
           await tgSend(chat, "⏳ Tekshirilmoqda...");
           const w = await runWatch({ all: true, only: pp.slug });
           await tgSend(chat, w.messages.length ? "⚠️ <b>Hozirgi muammolar</b>\n\n" + w.messages.join("\n\n") : "✅ " + w.checked + " ta akkaunt tekshirildi: hammasi joyida, reklamalar yuryapti.");
@@ -204,6 +197,13 @@ export async function POST(req) {
           } catch (e) { lines.push("• " + esc(p.short) + ": xato — " + esc(String(e.message || e).slice(0, 120))); }
         }
         await tgSend(chat, "<b>Yuborildi:</b>\n" + lines.join("\n"));
+      } else if (cmd === "/sherik") {
+        await tgSend(chat, "Sherik qaysi loyihani ko'rsin? (faqat shu loyiha hisobotlari va ogohlantirishlari)", { reply_markup: projectKeyboard("s:") });
+      } else if (cmd === "/sheriklar") {
+        const list = Object.keys(S).filter((k) => k.startsWith("partner:")).map((k) => k.slice(8));
+        if (!list.length) await tgSend(chat, "Hali sherik yo'q. Qo'shish: /sherik");
+        else await tgSend(chat, "<b>Sheriklar:</b>\n" + list.map((id) => "• " + esc(S["pname:" + id] || id) + " → " + esc((cfg.projects.find((x) => x.slug === S["partner:" + id]) || {}).short || S["partner:" + id])).join("\n") + "\n\nUzish uchun tugmani bosing:",
+          { reply_markup: { inline_keyboard: list.map((id) => [{ text: "❌ " + String(S["pname:" + id] || id).slice(0, 40), callback_data: "x:" + id }]) } });
       } else if (cmd === "/holat") {
         await tgSend(chat, "⏳ Reklama akkauntlari tekshirilmoqda...");
         const w = await runWatch({ all: true });
