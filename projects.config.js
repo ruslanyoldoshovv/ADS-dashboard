@@ -208,6 +208,8 @@ module.exports = {
       payDateField: "To'lov sanasi",
       // Sotuvchilar jadvali amoCRM'dagi "Sotuvchi" maydoni bo'yicha (hamma lid bitta mas'ul foydalanuvchida turadi)
       sellerField: "Sotuvchi",
+      // Ikkala sotuvchi bitta amoCRM login bilan ishlaydi: birinchi javob vaqti "Sotuvchi" maydoni bo'yicha ajratiladi
+      replyBySeller: true,
       // Davlat filtri: amoCRM tegi "<DAVLAT>_LEADS" (masalan ITALIYA_LEADS), Meta'da kampaniya nomining birinchi so'zi (ITALIYA 2 - ...).
       // Yangi davlat tegi va kampaniyasi qo'shilsa, panelda avtomatik paydo bo'ladi.
       countries: { tagSuffix: "_LEADS" },
