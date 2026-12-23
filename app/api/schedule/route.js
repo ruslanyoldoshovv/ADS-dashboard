@@ -20,7 +20,7 @@ export async function POST(req) {
   if (!storeReady()) return Response.json({ ok: false, error: "Saqlash joyi ulanmagan" }, { status: 503 });
   const out = { def: { week: cleanWeek(b.def && b.def.week) || DEFAULT_WEEK }, ops: {} };
   Object.keys(b.ops || {}).slice(0, 100).forEach((uid) => {
-    if (!/^\d{1,12}$/.test(uid)) return;
+    if (!/^(\d{1,12}|s_[a-z0-9]{1,24})$/.test(uid)) return; // amoCRM foydalanuvchi ID yoki sotuvchi kaliti (lib/reply.js sellerKey)
     const o = b.ops[uid] || {};
     const off = Array.isArray(o.off) ? Array.from(new Set(o.off.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))).sort().slice(-120) : [];
     const week = cleanWeek(o.week);
