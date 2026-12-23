@@ -47,6 +47,17 @@ module.exports = {
       niche: "O'quv markazi",
       name: "Nexus School · O'quv markazi",
       env: "P1", // META_TOKEN_P1, META_ACCOUNT_P1, AMO_SUBDOMAIN_P1, AMO_TOKEN_P1
+      // Qo'lda kiritilgan Meta sarfi: panelga ulab bo'lmaydigan (bloklangan / kirish yo'q) akkauntlar natijasi.
+      // Panel, grafik, Telegram hisobotlari va Sheets'da alohida "Qo'lda kiritilgan" qator sifatida qo'shiladi (lib/meta.js).
+      // d: sana, spend: sarf ($), leads: lid forma lidlari (Meta), note: manba
+      metaManual: [
+        { d: "2026-12-01", spend: 28.71, leads: 5, note: "guruh hisoboti (eski akkauntlar)" },
+        { d: "2026-12-02", spend: 52.05, leads: 18, note: "guruh hisoboti (eski akkauntlar)" },
+        { d: "2026-12-03", spend: 49.92, leads: 19, note: "guruh hisoboti (eski akkauntlar)" },
+        { d: "2026-12-04", spend: 4.28, leads: 1, note: "guruh hisoboti (eski akkauntlar)" },
+        { d: "2026-12-07", spend: 38.04, leads: 10, note: "Nexus markazi BM, 1-akkaunt" },
+        { d: "2026-12-07", spend: 38.87, leads: 3, note: "Nexus markazi BM, 2-akkaunt" }
+      ],
       // Reklama sarfi valyutasi: "USD" (dollar) yoki "UZS" (so'm). Tushum (amoCRM bitim summasi) doim so'mda.
       currency: "USD",
       // Lid qaysi reklamadan kelganini aniqlash usuli.
