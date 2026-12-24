@@ -220,6 +220,14 @@ module.exports = {
       // Sertifikatsizlar: Meta formada "non-lead" sahifasidagi Google Form orqali faqat amoCRM'ga tushadi (teg SERTIFIKATSIZLAR).
       // Hisobotda shu davlat lidlariga qo'shiladi: Lid = sertifikatli (Meta) + sertifikatsiz (CRM)
       extraLeads: { tag: "SERTIFIKATSIZLAR", label: "sertifikatsiz", mainLabel: "sertifikatli" },
+      // Meta Conversions API (dataset "Polaris CRM danniy", Vercel: CAPI_DATASET_P4 + CAPI_TOKEN_P4).
+      // lead = reklamadan kelgan har bir lid, quality = MA'LUMOT BERILDI yoki meeting/ofisga taklif, visit = OFISGA KELDI, sale = Qisman to'lov / WON
+      capi: {
+        crm: "amoCRM",
+        leadId: ["Lead ID", "Meta lead ID", "leadgen id"],
+        onlyAdLeads: true,
+        events: { lead: "Lead", quality: "Sifatli lid", visit: "Ofisga keldi", sale: "Sotuv" }
+      },
       thresholds: { cpl: 5, qcpl: 10, quality: 0.4, qualityWarn: 0.5, pace: 0.8, minLeads: 20, reply: 60, roas: null, noAns: 0.3 },
       plan: { weekday: 0, sunday: 0, overrides: {} }
     },
