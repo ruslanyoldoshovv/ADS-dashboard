@@ -211,8 +211,8 @@ export async function POST(req) {
       } else await tgSend(chat, HELP);
       return Response.json({ ok: true });
     }
-    // Guruh: faqat admin buyruqlari
-    if (from !== admin) return Response.json({ ok: true });
+    // Guruh: /kecha, /bugun, /kun hamma a'zolardan qabul qilinadi; qolgan buyruqlar (/ulash, /uzish) faqat admindan
+    if (from !== admin && !["/kecha", "/bugun", "/kun"].includes(cmd)) return Response.json({ ok: true });
     // Mavzuli guruh (forum): buyruq yozilgan mavzu eslab qolinadi, hisobot faqat shu mavzuga boradi
     const to = tgDest(chat, m.chat.is_forum && m.is_topic_message ? m.message_thread_id : null);
     const where = to.includes(":") ? "mavzu" : "guruh";
