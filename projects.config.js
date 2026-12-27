@@ -246,11 +246,16 @@ module.exports = {
     },
     {
       // Bo'sh loyiha: ulash uchun Vercel'da META_TOKEN_P7, META_ACCOUNT_P7 va CRM (AMO_SUBDOMAIN_P7 + AMO_TOKEN_P7 yoki BITRIX_WEBHOOK_P7) kiritiladi
+      // Study Up (chet elda o'qish, Koreya/Germaniya). Reklama akkaunti "Study Up 1 ad account" (1706615247479160),
+      // Nexus New bm'ga partner qilib berilgan, shuning uchun Meta tokeni Nexus'niki (META_TOKEN_P1). Vercel: META_ACCOUNT_P7.
+      // CRM: Bitrix24 (globaled.bitrix24.kz, BITRIX_WEBHOOK_P7). Voronka qoidalari tasdiqlanguncha "faqat Meta" rejimida.
       slug: "loyiha-7",
-      short: "Loyiha 7",
-      niche: "bo'sh",
-      name: "Loyiha 7 · bo'sh",
+      short: "Study Up",
+      niche: "Chet elda o'qish",
+      name: "Study Up · Chet elda o'qish",
       env: "P7",
+      metaTokenFrom: "P1",
+      metaOnly: true,
       currency: "USD",
       thresholds: { cpl: 5, qcpl: 10, quality: 0.4, qualityWarn: 0.5, pace: 0.8, minLeads: 20, reply: 60, roas: null, noAns: 0.3 },
       plan: { weekday: 0, sunday: 0, overrides: {} }
