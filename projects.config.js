@@ -212,7 +212,8 @@ module.exports = {
       replyBySeller: true,
       // Davlat filtri: amoCRM tegi "<DAVLAT>_LEADS" (masalan ITALIYA_LEADS), Meta'da kampaniya nomining birinchi so'zi (ITALIYA 2 - ...).
       // Yangi davlat tegi va kampaniyasi qo'shilsa, panelda avtomatik paydo bo'ladi.
-      countries: { tagSuffix: "_LEADS" },
+      // "SALES MANAGER ..." kampaniyasi (ishga olish) va SALES_MANAGERS tegi -> VAKANSIYA: alohida ko'rsatiladi, umumiy CPL'ga qo'shilmaydi
+      countries: { tagSuffix: "_LEADS", aliases: { SALES: "VAKANSIYA" }, tagAliases: { SALES_MANAGERS: "VAKANSIYA" }, exclude: ["VAKANSIYA"] },
       // Guruhga kunlik hisobot: har bir davlat alohida blok (bayroq bilan), oxirida jami
       groupReport: "countries",
       // Qo'ng'iroq targeti bor: grafikda kunlik qo'ng'iroqlar va CPL qo'ng'iroq sarfisiz
@@ -256,6 +257,9 @@ module.exports = {
       env: "P7",
       metaTokenFrom: "P1",
       metaOnly: true,
+      // Davlat: Meta kampaniya nomining birinchi so'zi (KOREYA 1 - ..., GERMANIYA 2 - ...). Hisobotda har davlat alohida, bayroq bilan
+      countries: { tagSuffix: "_LEADS" },
+      groupReport: "countries",
       currency: "USD",
       thresholds: { cpl: 5, qcpl: 10, quality: 0.4, qualityWarn: 0.5, pace: 0.8, minLeads: 20, reply: 60, roas: null, noAns: 0.3 },
       plan: { weekday: 0, sunday: 0, overrides: {} }
